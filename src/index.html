@@ -6,16 +6,19 @@
 <title>Shukran Typing Services, Sharjah</title>
 <meta name="description" content="Power of attorney, typing, MOA drafting, MOFA attestation and Golden Visa help in Al Nasserya, Sharjah. Call or WhatsApp 055 994 5680.">
 <meta name="theme-color" content="#07130f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3a2e'/%3E%3Cpath d='M10 34 54 12 38 54 30 38z' fill='%23f7efdc'/%3E%3Cpath d='M30 38 54 12 34 34z' fill='%23d9a441'/%3E%3C/svg%3E">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shukran">
 <style>/*CSS*/</style>
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
 <div id="thread" aria-hidden="true"></div>
 <header>
-  <a class="brand" href="#top" data-t="name"></a>
+  <a class="brand" href="#top"><img src="logo.svg" alt="" width="38" height="38"><span data-t="name"></span></a>
   <nav>
-    <button id="aiBtn" aria-expanded="false" aria-controls="ai"></button>
     <button id="lang"></button>
     <button id="menuBtn" aria-expanded="false" aria-controls="menu" data-t="menu"></button>
   </nav>
@@ -32,8 +35,6 @@
   <section id="faq"></section>
   <section id="contact"></section>
 </main>
-<div id="nudge" role="status" hidden></div>
-<div id="ai" role="dialog" hidden></div>
 <div id="dock">
   <button id="play"></button>
   <a class="btn call" data-tel data-t="call"></a>

@@ -11,12 +11,6 @@ export const shop = {
     en: 'Al Nasserya, Sharjah, United Arab Emirates',
     ar: 'الناصرية، الشارقة، الإمارات العربية المتحدة',
   },
-  // false = Quick help with ready-made answers (free, no computer needed).
-  // true  = real AI through Ollama and server.mjs, see README.md
-  aiOn: false,
-  // Leave empty when the site is opened through server.mjs. If the site is hosted
-  // elsewhere, put the public address of the computer running server.mjs here.
-  aiUrl: '',
   mapQuery: 'Shukran Typing Services, Al Nasserya, Sharjah',
 };
 
@@ -37,6 +31,7 @@ export const ui = {
     priceTitle: 'What it costs', feeNote: 'Contact us to confirm the final price including fees.',
     contactTitle: 'Come and see us, or just send a message', office: 'Office', map: 'Open in Google Maps',
     phone: 'Phone and WhatsApp', owner: 'Owner', order: 'Order now', again: 'Travel again from the start',
+    install: 'Install the app', installed: 'The app is installed.', iosHow: 'On iPhone or iPad: tap the Share button, then “Add to Home Screen”.', appTitle: 'Keep Shukran on your phone', offline: 'It opens from your home screen and still works without internet.',
     orderText: (s, p) => `Hello Shukran Typing Services, I would like to order: ${s} (AED ${p}). Please tell me which documents you need.`,
   },
   ar: {
@@ -47,6 +42,7 @@ export const ui = {
     priceTitle: 'الأسعار', feeNote: 'تواصل معنا لتأكيد السعر النهائي شاملاً الرسوم.',
     contactTitle: 'زرنا، أو أرسل لنا رسالة', office: 'المكتب', map: 'افتح في خرائط جوجل',
     phone: 'الهاتف وواتساب', owner: 'المالك', order: 'اطلب الآن', again: 'أعد الرحلة من البداية',
+    install: 'ثبّت التطبيق', installed: 'تم تثبيت التطبيق.', iosHow: 'على آيفون أو آيباد: اضغط على زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».', appTitle: 'احتفظ بشكراً على هاتفك', offline: 'يُفتح من الشاشة الرئيسية ويعمل حتى دون إنترنت.',
     orderText: (s, p) => `مرحباً شكراً لخدمات الطباعة، أود طلب خدمة: ${s} (${p} درهم). ما هي المستندات المطلوبة؟`,
   },
 };

@@ -3,7 +3,6 @@ import { shop, prices, ui, chapters } from './content.js';
 import { createWorld } from './world.js';
 import { S, clamp } from './util.js';
 import { repaint } from './paper.js';
-import { renderAI, toggleAI } from './assistant.js';
 import { renderExtra, extraTitles } from './extra.js';
 
 const $ = s => document.querySelector(s), root = document.documentElement, JOURNEY_SECONDS = 300;
@@ -28,19 +27,33 @@ function render() {
   }).join('')).join('') + `<div id="hint">${u.scroll}</div>`;
   beats = [...document.querySelectorAll('.beat')].map(el => { const c = chapters.findIndex(x => x.id === el.dataset.c), b = chapters[c].beats[el.dataset.j]; return { el, c, a: b[0], b: b[1], n: el.querySelector('[data-n]'), sig: el.querySelector('.sig'), k: -1 }; });
   $('#prices').innerHTML = `<h2>${u.priceTitle}</h2>` + prices.map(p => `<div class="row"><h3>${p[lang]}</h3><b><small>${ar ? 'درهم' : 'AED'}</small> ${aed(p.aed)}</b><a href="${orderLink(p)}" aria-label="${u.order}: ${p[lang]}" target="_blank" rel="noopener">${u.order}</a></div>`).join('') + `<p class="fee">${u.feeNote}</p>`;
-  $('#contact').innerHTML = `<h2>${u.contactTitle}</h2><div class="grid"><div><h3>${u.phone}</h3><a class="num" href="${tel}">${shop.phoneShown}</a></div><div><h3>${u.office}</h3><p>${shop.address[lang]}</p><a href="${map}" target="_blank" rel="noopener">${u.map}</a></div><div><h3>${u.owner}</h3><p>${shop.owner}</p></div></div><button class="again" data-go="0">${u.again}</button>`;
+  $('#contact').innerHTML = `<h2>${u.contactTitle}</h2><div class="grid"><div><h3>${u.phone}</h3><a class="num" href="${tel}">${shop.phoneShown}</a></div><div><h3>${u.office}</h3><p>${shop.address[lang]}</p><a href="${map}" target="_blank" rel="noopener">${u.map}</a></div><div><h3>${u.owner}</h3><p>${shop.owner}</p></div></div><button class="again" data-go="0">${u.again}</button><div id="app" hidden></div>`;
   $('#menuBody').innerHTML = `<div class="menu-main"><a href="#prices">${u.prices}</a><a href="#contact">${u.contact}</a></div><div class="menu-more">${extraTitles(lang).map(([h, x]) => `<a href="${h}">${x}</a>`).join('')}</div><ol>${chapters.map((c, i) => `<li><a href="#" data-go="${i}">${c[lang]}</a></li>`).join('')}</ol>`;
+  app();
   $('#rail').innerHTML = chapters.map((c, i) => `<button data-go="${i}"><span>${c[lang]}</span></button>`).join(''); railAt = -1;
-  renderAI(lang, orderLink, stop);
   renderExtra(lang, orderLink, (...a) => click(...a));
 }
 const orderLink = p => wa(ui[lang].orderText(p[lang], aed(p.aed)));
 // The gold button is WhatsApp normally, and becomes "Order now" inside a service chapter
 let ordering;
 function setOrder(id) { if (id === ordering) return; ordering = id; const p = prices.find(x => x.id === id), b = $('#dock .wa'); b.textContent = ui[lang][p ? 'order' : 'whatsapp']; b.href = p ? orderLink(p) : wa(); p ? b.setAttribute('aria-label', `${ui[lang].order}: ${p[lang]}`) : b.removeAttribute('aria-label'); }
+
+// ── installable app ──
+let prompt = null, installed = false;
+const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const inApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function app() {
+  const u = ui[lang], b = $('#app'); b.hidden = inApp() || !(prompt || ios || installed); if (b.hidden) return;
+  b.innerHTML = `<h3>${u.appTitle}</h3><p>${u.offline}</p>` + (installed ? `<p class="how">${u.installed}</p>` : prompt ? `<button class="btn wa" id="install">${u.install}</button>` : `<p class="how">${u.iosHow}</p>`);
+  if ($('#install')) $('#install').onclick = async () => { const p = prompt; prompt = null; p.prompt(); await p.userChoice; app(); };
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; app(); });
+addEventListener('appinstalled', () => { installed = true; prompt = null; app(); });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
 function labels() { const u = ui[lang]; $('#sound').textContent = sound ? u.soundOn : u.soundOff; $('#sound').setAttribute('aria-pressed', sound); $('#play').textContent = playing ? u.pause : u.play; $('#play').title = u.playNote; }
 const span = () => $('#journey').offsetHeight - innerHeight;
-const menu = o => { $('#menu').hidden = !o; root.classList.toggle('menu-open', o); $('#menuBtn').setAttribute('aria-expanded', o); $('#menuBtn').textContent = ui[lang][o ? 'close' : 'menu']; if (o) { stop(); toggleAI(false); } };
+const menu = o => { $('#menu').hidden = !o; root.classList.toggle('menu-open', o); $('#menuBtn').setAttribute('aria-expanded', o); $('#menuBtn').textContent = ui[lang][o ? 'close' : 'menu']; if (o) stop(); };
 const stop = () => { if (playing) { playing = false; labels(); } };
 const calm = () => root.classList.contains('calm');
 
@@ -54,13 +67,13 @@ document.addEventListener('click', e => {
   const go = e.target.closest('[data-go]'), a = e.target.closest('a[href^="#"]');
   if (go) { e.preventDefault(); menu(false); const i = +go.dataset.go; if (calm()) document.querySelector(`[data-c="${chapters[i].id}"]`).scrollIntoView(); else { scrollTo(0, chapters[i].a * span() + (i ? innerHeight * .5 : 0)); snap = true; } return; }
   if (a) { e.preventDefault(); menu(false); const id = a.getAttribute('href'); id === '#top' ? scrollTo(0, 0) : $(id).scrollIntoView(); snap = true; return; }
-  if (world && !calm() && !e.target.closest('a,button,section,#menu,#ai,#nudge')) world.tap(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
+  if (world && !calm() && !e.target.closest('a,button,section,#menu')) world.tap(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
 });
 $('#menuBtn').onclick = () => menu($('#menu').hidden);
 $('#lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; store.set('lang', lang); render(); menu(false); };
 $('#sound').onclick = () => { sound = !sound; if (sound) { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } labels(); click('on' + Math.random()); };
 $('#play').onclick = () => { playing = !playing; if (playing) { if (scrollY >= span() - 4) { scrollTo(0, 0); snap = true; } auto = scrollY; } labels(); };
-addEventListener('keydown', e => { if (e.key === 'Escape') { menu(false); toggleAI(false); } if (!/INPUT|TEXTAREA/.test(e.target.tagName) && /Arrow|Page|Home|End|^ $/.test(e.key) && e.target.id !== 'play') stop(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); if (!/INPUT|TEXTAREA/.test(e.target.tagName) && /Arrow|Page|Home|End|^ $/.test(e.key) && e.target.id !== 'play') stop(); });
 for (const ev of ['wheel', 'touchmove']) addEventListener(ev, stop, { passive: true });
 let pm = 0; addEventListener('pointermove', e => { const n = performance.now(); if (world && n - pm > 45) { pm = n; world.env.puff(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); } }, { passive: true });
 
