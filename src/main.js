@@ -3,11 +3,12 @@ import { shop, prices, ui, chapters } from './content.js';
 import { createWorld } from './world.js';
 import { S, clamp } from './util.js';
 import { repaint } from './paper.js';
+import { renderExtra, extraTitles } from './extra.js';
 
 const $ = s => document.querySelector(s), root = document.documentElement, JOURNEY_SECONDS = 300;
 const total = chapters.reduce((a, c) => a + c.len, 0); let acc = 0; chapters.forEach(c => { c.a = acc / total; acc += c.len; c.b = acc / total; });
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
-let lang = store.get('lang') || (navigator.language?.startsWith('ar') ? 'ar' : 'en'), world, beats = [], playing = false, sound = false;
+let lang = store.get('lang') || (navigator.language?.startsWith('ar') ? 'ar' : 'en'), world, beats = [], railAt = -1, playing = false, sound = false;
 const wa = t => `https://wa.me/${shop.phoneIntl}${t ? '?text=' + encodeURIComponent(t) : ''}`, tel = `tel:+${shop.phoneIntl}`, aed = n => n.toLocaleString('en-US');
 const map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(shop.mapQuery);
 const calmWanted = matchMedia('(prefers-reduced-motion: reduce)');
@@ -27,7 +28,9 @@ function render() {
   beats = [...document.querySelectorAll('.beat')].map(el => { const c = chapters.findIndex(x => x.id === el.dataset.c), b = chapters[c].beats[el.dataset.j]; return { el, c, a: b[0], b: b[1], n: el.querySelector('[data-n]'), sig: el.querySelector('.sig'), k: -1 }; });
   $('#prices').innerHTML = `<h2>${u.priceTitle}</h2>` + prices.map(p => `<div class="row"><h3>${p[lang]}</h3><b><small>${ar ? 'درهم' : 'AED'}</small> ${aed(p.aed)}</b><a href="${orderLink(p)}" aria-label="${u.order}: ${p[lang]}" target="_blank" rel="noopener">${u.order}</a></div>`).join('') + `<p class="fee">${u.feeNote}</p>`;
   $('#contact').innerHTML = `<h2>${u.contactTitle}</h2><div class="grid"><div><h3>${u.phone}</h3><a class="num" href="${tel}">${shop.phoneShown}</a></div><div><h3>${u.office}</h3><p>${shop.address[lang]}</p><a href="${map}" target="_blank" rel="noopener">${u.map}</a></div><div><h3>${u.owner}</h3><p>${shop.owner}</p></div></div><button class="again" data-go="0">${u.again}</button>`;
-  $('#menuBody').innerHTML = `<div class="menu-main"><a href="#prices">${u.prices}</a><a href="#contact">${u.contact}</a></div><ol>${chapters.map((c, i) => `<li><a href="#" data-go="${i}">${c[lang]}</a></li>`).join('')}</ol>`;
+  $('#menuBody').innerHTML = `<div class="menu-main"><a href="#prices">${u.prices}</a><a href="#contact">${u.contact}</a></div><div class="menu-more">${extraTitles(lang).map(([h, x]) => `<a href="${h}">${x}</a>`).join('')}</div><ol>${chapters.map((c, i) => `<li><a href="#" data-go="${i}">${c[lang]}</a></li>`).join('')}</ol>`;
+  $('#rail').innerHTML = chapters.map((c, i) => `<button data-go="${i}"><span>${c[lang]}</span></button>`).join(''); railAt = -1;
+  renderExtra(lang, orderLink, (...a) => click(...a));
 }
 const orderLink = p => wa(ui[lang].orderText(p[lang], aed(p.aed)));
 // The gold button is WhatsApp normally, and becomes "Order now" inside a service chapter
@@ -55,7 +58,7 @@ $('#menuBtn').onclick = () => menu($('#menu').hidden);
 $('#lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; store.set('lang', lang); render(); menu(false); };
 $('#sound').onclick = () => { sound = !sound; if (sound) { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } labels(); click('on' + Math.random()); };
 $('#play').onclick = () => { playing = !playing; if (playing) { if (scrollY >= span() - 4) { scrollTo(0, 0); snap = true; } auto = scrollY; } labels(); };
-addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); if (/Arrow|Page|Home|End|^ $/.test(e.key) && e.target.id !== 'play') stop(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); if (!/INPUT|TEXTAREA/.test(e.target.tagName) && /Arrow|Page|Home|End|^ $/.test(e.key) && e.target.id !== 'play') stop(); });
 for (const ev of ['wheel', 'touchmove']) addEventListener(ev, stop, { passive: true });
 let pm = 0; addEventListener('pointermove', e => { const n = performance.now(); if (world && n - pm > 45) { pm = n; world.env.puff(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); } }, { passive: true });
 
@@ -67,10 +70,11 @@ function tick(now) {
   if (calm()) return; requestAnimationFrame(tick); const dt = Math.min((now - prev) / 1000 || .016, .06), real = (now - prev) / 1000; prev = now; const sp = span();
   if (playing) { auto += sp / JOURNEY_SECONDS * Math.min(real, .5); scrollTo(0, auto); if (auto >= sp) stop(); }
   $('#play').style.display = scrollY > sp + innerHeight * .5 ? 'none' : '';
-  const past = scrollY > sp + innerHeight * .95; $('header').style.visibility = scrollY > sp + innerHeight * .3 && $('#menu').hidden ? 'hidden' : '';
+  const past = scrollY > sp + innerHeight * .95; $('header').classList.toggle('solid', scrollY > sp + innerHeight * .9); $('#rail').style.visibility = scrollY > sp + innerHeight * .2 ? 'hidden' : '';
   if (past) return setOrder(''); const goal = clamp(scrollY / sp); pos = snap ? goal : pos + (goal - pos) * (1 - Math.exp(-dt * 4.5));
   let i = chapters.findIndex(c => pos < c.b); if (i < 0) i = chapters.length - 1; const c = chapters[i], t = clamp((pos - c.a) / (c.b - c.a));
   setOrder(scrollY > sp + 4 ? '' : c.id);
+  if (railAt !== i) { railAt = i; [...$('#rail').children].forEach((b, k) => k === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); }
   const bg = world.frame(i, t, now / 1000, dt, snap); snap = false; if (t > .5) world.ensure(i + 1);
   const st = bg.getStyle(), light = bg.r * .3 + bg.g * .59 + bg.b * .11 > .2; root.style.setProperty('--bg', st); root.classList.toggle('light', light); document.body.style.color = light ? '#0f2c23' : '#f7efdc';
   $('#thread').style.transform = `scaleX(${pos})`; $('#hint').style.opacity = pos < .003 ? 1 : 0;

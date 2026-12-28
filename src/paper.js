@@ -32,7 +32,8 @@ export const penTip = k => { const p = SIG[Math.min(259, Math.floor(k * 259))]; 
 const TEXT = ['Dear Sir or Madam,', '', 'I would like to apply for', 'the position advertised.', 'My documents are attached', 'and every page is in order.', '', 'Please let me know if you', 'need anything else.', '', 'Shukran,'];
 const JIT = (() => { const r = rng(9); return TEXT.map(t => [...t].map(() => [(r() - .5) * 300, (r() - .5) * 420, (r() - .5) * 5])); })();
 
-export function drawStamp(x, y, rot, s = 1) {
+export function drawStamp(x, y, rot, s = 1, ctx) {
+  const c = ctx || canvas.getContext('2d');
   c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s); c.globalAlpha = .86; c.strokeStyle = c.fillStyle = RED;
   c.lineWidth = 8; c.beginPath(); c.arc(0, 0, 112, 0, 7); c.stroke(); c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 96, 0, 7); c.stroke();
   c.textAlign = 'center'; c.font = "52px 'Aref Ruqaa'"; c.direction = 'rtl'; c.fillText('شكراً', 0, 4); c.direction = 'ltr';
