@@ -11,6 +11,9 @@ export const shop = {
     en: 'Al Nasserya, Sharjah, United Arab Emirates',
     ar: 'الناصرية، الشارقة، الإمارات العربية المتحدة',
   },
+  // Leave empty when the site is opened through server.mjs. If the site is hosted
+  // elsewhere, put the public address of the computer running server.mjs here.
+  aiUrl: '',
   mapQuery: 'Shukran Typing Services, Al Nasserya, Sharjah',
 };
 

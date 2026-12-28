@@ -3,6 +3,7 @@ import { shop, prices, ui, chapters } from './content.js';
 import { createWorld } from './world.js';
 import { S, clamp } from './util.js';
 import { repaint } from './paper.js';
+import { renderAI, toggleAI } from './assistant.js';
 import { renderExtra, extraTitles } from './extra.js';
 
 const $ = s => document.querySelector(s), root = document.documentElement, JOURNEY_SECONDS = 300;
@@ -30,6 +31,7 @@ function render() {
   $('#contact').innerHTML = `<h2>${u.contactTitle}</h2><div class="grid"><div><h3>${u.phone}</h3><a class="num" href="${tel}">${shop.phoneShown}</a></div><div><h3>${u.office}</h3><p>${shop.address[lang]}</p><a href="${map}" target="_blank" rel="noopener">${u.map}</a></div><div><h3>${u.owner}</h3><p>${shop.owner}</p></div></div><button class="again" data-go="0">${u.again}</button>`;
   $('#menuBody').innerHTML = `<div class="menu-main"><a href="#prices">${u.prices}</a><a href="#contact">${u.contact}</a></div><div class="menu-more">${extraTitles(lang).map(([h, x]) => `<a href="${h}">${x}</a>`).join('')}</div><ol>${chapters.map((c, i) => `<li><a href="#" data-go="${i}">${c[lang]}</a></li>`).join('')}</ol>`;
   $('#rail').innerHTML = chapters.map((c, i) => `<button data-go="${i}"><span>${c[lang]}</span></button>`).join(''); railAt = -1;
+  renderAI(lang, orderLink, stop);
   renderExtra(lang, orderLink, (...a) => click(...a));
 }
 const orderLink = p => wa(ui[lang].orderText(p[lang], aed(p.aed)));
@@ -38,7 +40,7 @@ let ordering;
 function setOrder(id) { if (id === ordering) return; ordering = id; const p = prices.find(x => x.id === id), b = $('#dock .wa'); b.textContent = ui[lang][p ? 'order' : 'whatsapp']; b.href = p ? orderLink(p) : wa(); p ? b.setAttribute('aria-label', `${ui[lang].order}: ${p[lang]}`) : b.removeAttribute('aria-label'); }
 function labels() { const u = ui[lang]; $('#sound').textContent = sound ? u.soundOn : u.soundOff; $('#sound').setAttribute('aria-pressed', sound); $('#play').textContent = playing ? u.pause : u.play; $('#play').title = u.playNote; }
 const span = () => $('#journey').offsetHeight - innerHeight;
-const menu = o => { $('#menu').hidden = !o; root.classList.toggle('menu-open', o); $('#menuBtn').setAttribute('aria-expanded', o); $('#menuBtn').textContent = ui[lang][o ? 'close' : 'menu']; if (o) stop(); };
+const menu = o => { $('#menu').hidden = !o; root.classList.toggle('menu-open', o); $('#menuBtn').setAttribute('aria-expanded', o); $('#menuBtn').textContent = ui[lang][o ? 'close' : 'menu']; if (o) { stop(); toggleAI(false); } };
 const stop = () => { if (playing) { playing = false; labels(); } };
 const calm = () => root.classList.contains('calm');
 
@@ -52,13 +54,13 @@ document.addEventListener('click', e => {
   const go = e.target.closest('[data-go]'), a = e.target.closest('a[href^="#"]');
   if (go) { e.preventDefault(); menu(false); const i = +go.dataset.go; if (calm()) document.querySelector(`[data-c="${chapters[i].id}"]`).scrollIntoView(); else { scrollTo(0, chapters[i].a * span() + (i ? innerHeight * .5 : 0)); snap = true; } return; }
   if (a) { e.preventDefault(); menu(false); const id = a.getAttribute('href'); id === '#top' ? scrollTo(0, 0) : $(id).scrollIntoView(); snap = true; return; }
-  if (world && !calm() && !e.target.closest('a,button,section,#menu')) world.tap(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
+  if (world && !calm() && !e.target.closest('a,button,section,#menu,#ai')) world.tap(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
 });
 $('#menuBtn').onclick = () => menu($('#menu').hidden);
 $('#lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; store.set('lang', lang); render(); menu(false); };
 $('#sound').onclick = () => { sound = !sound; if (sound) { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } labels(); click('on' + Math.random()); };
 $('#play').onclick = () => { playing = !playing; if (playing) { if (scrollY >= span() - 4) { scrollTo(0, 0); snap = true; } auto = scrollY; } labels(); };
-addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); if (!/INPUT|TEXTAREA/.test(e.target.tagName) && /Arrow|Page|Home|End|^ $/.test(e.key) && e.target.id !== 'play') stop(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { menu(false); toggleAI(false); } if (!/INPUT|TEXTAREA/.test(e.target.tagName) && /Arrow|Page|Home|End|^ $/.test(e.key) && e.target.id !== 'play') stop(); });
 for (const ev of ['wheel', 'touchmove']) addEventListener(ev, stop, { passive: true });
 let pm = 0; addEventListener('pointermove', e => { const n = performance.now(); if (world && n - pm > 45) { pm = n; world.env.puff(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); } }, { passive: true });
 

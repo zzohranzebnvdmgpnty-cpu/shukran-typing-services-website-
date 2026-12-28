@@ -4,3 +4,19 @@
 
 - Open `dist/index.html` in a browser. It is one self-contained file.
 - Change the phone, address, prices or words in `src/content.js`, then run `npm install` and `npm run build`.
+
+## Shukran AI (Ollama, no API key)
+
+The AI runs on a computer you own. That computer must stay on while customers use the chat.
+
+1. Install Ollama from https://ollama.com and Node.js from https://nodejs.org
+2. Download the model once: `ollama pull gemma3:4b`
+3. In this folder run `npm start`, then open http://localhost:3000
+
+Use another model with `OLLAMA_MODEL=name npm start`.
+The AI's facts and rules are in `server.mjs`; prices and contact details come from `src/content.js`.
+If Ollama is off, the chat gives ready-made answers and says so.
+
+For customers on the internet, `server.mjs` needs a public address (for example through a tunnel to port 3000).
+Never expose Ollama's own port 11434. If the website is hosted elsewhere, put that public address in `aiUrl`
+in `src/content.js`, rebuild, and start the server with `ALLOW_ORIGIN=https://your-site`.
