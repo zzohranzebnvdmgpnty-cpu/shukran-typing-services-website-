@@ -1,0 +1,16 @@
+{
+  "name": "shukran-typing-services",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/aref-ruqaa": "^6.0.0",
+    "@fontsource/mrs-saint-delafield": "^6.0.0",
+    "@fontsource/readex-pro": "^6.0.1",
+    "@fontsource/special-elite": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}
