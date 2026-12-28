@@ -11,6 +11,9 @@ export const shop = {
     en: 'Al Nasserya, Sharjah, United Arab Emirates',
     ar: 'الناصرية، الشارقة، الإمارات العربية المتحدة',
   },
+  // false = Quick help with ready-made answers (free, no computer needed).
+  // true  = real AI through Ollama and server.mjs, see README.md
+  aiOn: false,
   // Leave empty when the site is opened through server.mjs. If the site is hosted
   // elsewhere, put the public address of the computer running server.mjs here.
   aiUrl: '',

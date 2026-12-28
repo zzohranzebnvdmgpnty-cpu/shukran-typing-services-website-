@@ -5,7 +5,10 @@
 - Open `dist/index.html` in a browser. It is one self-contained file.
 - Change the phone, address, prices or words in `src/content.js`, then run `npm install` and `npm run build`.
 
-## Shukran AI (Ollama, no API key)
+## Quick help and Shukran AI
+
+The chat is "Quick help" with ready-made answers, which costs nothing and needs no computer.
+To use real AI through Ollama (no API key), set `aiOn: true` in `src/content.js`, run `npm run build`, then:
 
 The AI runs on a computer you own. That computer must stay on while customers use the chat.
 

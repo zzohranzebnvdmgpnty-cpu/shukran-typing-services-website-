@@ -54,7 +54,7 @@ document.addEventListener('click', e => {
   const go = e.target.closest('[data-go]'), a = e.target.closest('a[href^="#"]');
   if (go) { e.preventDefault(); menu(false); const i = +go.dataset.go; if (calm()) document.querySelector(`[data-c="${chapters[i].id}"]`).scrollIntoView(); else { scrollTo(0, chapters[i].a * span() + (i ? innerHeight * .5 : 0)); snap = true; } return; }
   if (a) { e.preventDefault(); menu(false); const id = a.getAttribute('href'); id === '#top' ? scrollTo(0, 0) : $(id).scrollIntoView(); snap = true; return; }
-  if (world && !calm() && !e.target.closest('a,button,section,#menu,#ai')) world.tap(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
+  if (world && !calm() && !e.target.closest('a,button,section,#menu,#ai,#nudge')) world.tap(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
 });
 $('#menuBtn').onclick = () => menu($('#menu').hidden);
 $('#lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; store.set('lang', lang); render(); menu(false); };
