@@ -10,7 +10,7 @@
 The AI runs on a computer you own. That computer must stay on while customers use the chat.
 
 1. Install Ollama from https://ollama.com and Node.js from https://nodejs.org
-2. Download the model once: `ollama pull gemma3:4b`
+2. Download the model once (about 3.4 GB; 8 GB of memory or more is a sensible minimum): `ollama pull gemma3:4b`
 3. In this folder run `npm start`, then open http://localhost:3000
 
 Use another model with `OLLAMA_MODEL=name npm start`.
