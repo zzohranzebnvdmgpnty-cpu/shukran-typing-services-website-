@@ -16,7 +16,7 @@ function render() {
   const u = ui[lang], ar = lang === 'ar'; root.lang = lang; root.dir = ar ? 'rtl' : 'ltr'; if (world) world.env.side = ar ? -1 : 1;
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = u[e.dataset.t]);
   document.querySelectorAll('[data-tel]').forEach(e => e.href = tel); document.querySelectorAll('[data-wa]').forEach(e => { e.href = wa(); e.target = '_blank'; e.rel = 'noopener'; });
-  $('#lang').textContent = u.other; $('#lang').lang = ar ? 'en' : 'ar'; labels();
+  { const id = ordering; ordering = undefined; setOrder(id || ''); } $('#lang').textContent = u.other; $('#lang').lang = ar ? 'en' : 'ar'; labels();
   const words = s => { const w = s.split(' '); return w.map((x, i) => `<span class="w" style="--i:${i}">${x}</span>`).join(' '); };
   $('#journey').innerHTML = chapters.map(c => c.beats.map(([, , en, a, o = {}], j) => {
     const s = ar ? a : en, p = o.price && prices.find(x => x.id === o.price), tag = o.h1 ? 'h1' : o.big ? 'h2' : 'p';
@@ -25,10 +25,14 @@ function render() {
       (o.sign ? `<div class="sig">${shop.owner}</div><div class="note">${shop.owner}${ar ? '، ' : ', '}${u.owner}</div>` : '') + (o.phone ? `<a class="tel" href="${tel}">${shop.phoneShown}</a>` : '') + '</div>';
   }).join('')).join('') + `<div id="hint">${u.scroll}</div>`;
   beats = [...document.querySelectorAll('.beat')].map(el => { const c = chapters.findIndex(x => x.id === el.dataset.c), b = chapters[c].beats[el.dataset.j]; return { el, c, a: b[0], b: b[1], n: el.querySelector('[data-n]'), sig: el.querySelector('.sig'), k: -1 }; });
-  $('#prices').innerHTML = `<h2>${u.priceTitle}</h2>` + prices.map(p => `<div class="row"><h3>${p[lang]}</h3><b><small>${ar ? 'درهم' : 'AED'}</small> ${aed(p.aed)}</b><a href="${wa(u.waText + p[lang])}" target="_blank" rel="noopener">${u.ask}</a></div>`).join('') + `<p class="fee">${u.feeNote}</p>`;
+  $('#prices').innerHTML = `<h2>${u.priceTitle}</h2>` + prices.map(p => `<div class="row"><h3>${p[lang]}</h3><b><small>${ar ? 'درهم' : 'AED'}</small> ${aed(p.aed)}</b><a href="${orderLink(p)}" aria-label="${u.order}: ${p[lang]}" target="_blank" rel="noopener">${u.order}</a></div>`).join('') + `<p class="fee">${u.feeNote}</p>`;
   $('#contact').innerHTML = `<h2>${u.contactTitle}</h2><div class="grid"><div><h3>${u.phone}</h3><a class="num" href="${tel}">${shop.phoneShown}</a></div><div><h3>${u.office}</h3><p>${shop.address[lang]}</p><a href="${map}" target="_blank" rel="noopener">${u.map}</a></div><div><h3>${u.owner}</h3><p>${shop.owner}</p></div></div><button class="again" data-go="0">${u.again}</button>`;
   $('#menuBody').innerHTML = `<div class="menu-main"><a href="#prices">${u.prices}</a><a href="#contact">${u.contact}</a></div><ol>${chapters.map((c, i) => `<li><a href="#" data-go="${i}">${c[lang]}</a></li>`).join('')}</ol>`;
 }
+const orderLink = p => wa(ui[lang].orderText(p[lang], aed(p.aed)));
+// The gold button is WhatsApp normally, and becomes "Order now" inside a service chapter
+let ordering;
+function setOrder(id) { if (id === ordering) return; ordering = id; const p = prices.find(x => x.id === id), b = $('#dock .wa'); b.textContent = ui[lang][p ? 'order' : 'whatsapp']; b.href = p ? orderLink(p) : wa(); p ? b.setAttribute('aria-label', `${ui[lang].order}: ${p[lang]}`) : b.removeAttribute('aria-label'); }
 function labels() { const u = ui[lang]; $('#sound').textContent = sound ? u.soundOn : u.soundOff; $('#sound').setAttribute('aria-pressed', sound); $('#play').textContent = playing ? u.pause : u.play; $('#play').title = u.playNote; }
 const span = () => $('#journey').offsetHeight - innerHeight;
 const menu = o => { $('#menu').hidden = !o; root.classList.toggle('menu-open', o); $('#menuBtn').setAttribute('aria-expanded', o); $('#menuBtn').textContent = ui[lang][o ? 'close' : 'menu']; if (o) stop(); };
@@ -64,8 +68,9 @@ function tick(now) {
   if (playing) { auto += sp / JOURNEY_SECONDS * Math.min(real, .5); scrollTo(0, auto); if (auto >= sp) stop(); }
   $('#play').style.display = scrollY > sp + innerHeight * .5 ? 'none' : '';
   const past = scrollY > sp + innerHeight * .95; $('header').style.visibility = scrollY > sp + innerHeight * .3 && $('#menu').hidden ? 'hidden' : '';
-  if (past) return; const goal = clamp(scrollY / sp); pos = snap ? goal : pos + (goal - pos) * (1 - Math.exp(-dt * 4.5));
+  if (past) return setOrder(''); const goal = clamp(scrollY / sp); pos = snap ? goal : pos + (goal - pos) * (1 - Math.exp(-dt * 4.5));
   let i = chapters.findIndex(c => pos < c.b); if (i < 0) i = chapters.length - 1; const c = chapters[i], t = clamp((pos - c.a) / (c.b - c.a));
+  setOrder(scrollY > sp + 4 ? '' : c.id);
   const bg = world.frame(i, t, now / 1000, dt, snap); snap = false; if (t > .5) world.ensure(i + 1);
   const st = bg.getStyle(), light = bg.r * .3 + bg.g * .59 + bg.b * .11 > .2; root.style.setProperty('--bg', st); root.classList.toggle('light', light); document.body.style.color = light ? '#0f2c23' : '#f7efdc';
   $('#thread').style.transform = `scaleX(${pos})`; $('#hint').style.opacity = pos < .003 ? 1 : 0;

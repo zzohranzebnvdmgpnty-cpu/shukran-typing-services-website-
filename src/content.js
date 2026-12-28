@@ -30,8 +30,8 @@ export const ui = {
     skip: 'Skip to prices', journey: 'The journey', scroll: 'Scroll slowly',
     priceTitle: 'What it costs', feeNote: 'Contact us to confirm the final price including fees.',
     contactTitle: 'Come and see us, or just send a message', office: 'Office', map: 'Open in Google Maps',
-    phone: 'Phone and WhatsApp', owner: 'Owner', ask: 'Ask about this', again: 'Travel again from the start',
-    waText: 'Hello Shukran Typing Services, I would like to ask about: ',
+    phone: 'Phone and WhatsApp', owner: 'Owner', order: 'Order now', again: 'Travel again from the start',
+    orderText: (s, p) => `Hello Shukran Typing Services, I would like to order: ${s} (AED ${p}). Please tell me which documents you need.`,
   },
   ar: {
     name: 'شكراً لخدمات الطباعة', call: 'اتصال', whatsapp: 'واتساب', menu: 'القائمة', close: 'إغلاق',
@@ -40,8 +40,8 @@ export const ui = {
     skip: 'انتقل إلى الأسعار', journey: 'الرحلة', scroll: 'مرّر ببطء',
     priceTitle: 'الأسعار', feeNote: 'تواصل معنا لتأكيد السعر النهائي شاملاً الرسوم.',
     contactTitle: 'زرنا، أو أرسل لنا رسالة', office: 'المكتب', map: 'افتح في خرائط جوجل',
-    phone: 'الهاتف وواتساب', owner: 'المالك', ask: 'اسأل عن هذه الخدمة', again: 'أعد الرحلة من البداية',
-    waText: 'مرحباً شكراً لخدمات الطباعة، أود الاستفسار عن: ',
+    phone: 'الهاتف وواتساب', owner: 'المالك', order: 'اطلب الآن', again: 'أعد الرحلة من البداية',
+    orderText: (s, p) => `مرحباً شكراً لخدمات الطباعة، أود طلب خدمة: ${s} (${p} درهم). ما هي المستندات المطلوبة؟`,
   },
 };
 
