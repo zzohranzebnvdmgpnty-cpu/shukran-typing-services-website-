@@ -1,4 +1,4 @@
-// Bundles code, fonts and the 3D engine into dist/index.html, and adds the app files (icons, manifest, offline support)
+// Bundles code, fonts and the 3D engine into docs/index.html, and adds the app files (icons, manifest, offline support)
 import { build } from 'esbuild';
 import { readFileSync as r, writeFileSync as w, mkdirSync, cpSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -13,11 +13,11 @@ const fonts = [
 ].map(a => face(...a)).join('\n');
 const js = (await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'esm', target: 'es2020', write: false, legalComments: 'none' })).outputFiles[0].text;
 const css = (await build({ entryPoints: ['src/style.css'], minify: true, write: false })).outputFiles[0].text;
-mkdirSync('dist', { recursive: true });
+mkdirSync('docs', { recursive: true });
 const html = r('src/index.html', 'utf8')
   .replace('/*CSS*/', () => fonts + css)
   .replace('/*JS*/', () => js.replaceAll('</script', '<\\/script'));
-w('dist/index.html', html);
-cpSync('public', 'dist', { recursive: true });
-w('dist/sw.js', r('src/sw.js', 'utf8').replace('BUILD', createHash('sha256').update(html).digest('hex').slice(0, 10)));
-console.log(`dist/index.html ${(html.length / 1024).toFixed(0)} KB`);
+w('docs/index.html', html);
+cpSync('public', 'docs', { recursive: true });
+w('docs/sw.js', r('src/sw.js', 'utf8').replace('BUILD', createHash('sha256').update(html).digest('hex').slice(0, 10)));
+console.log(`docs/index.html ${(html.length / 1024).toFixed(0)} KB`);
